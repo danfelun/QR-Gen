@@ -25,7 +25,7 @@ docker compose up -d --build
 Luego abre:
 
 ```text
-http://localhost:8080
+http://localhost:8181
 ```
 
 ## Detener el servicio
@@ -37,24 +37,13 @@ docker compose down
 ## Estructura del proyecto
 
 ```text
-qr-academico/
+QR-Gen/
 ├── Dockerfile
 ├── docker-compose.yml
 ├── index.html
 ├── index_original.html
 ├── .gitignore
 └── README.md
-```
-
-## Publicación en GitHub
-
-```bash
-git init
-git add .
-git commit -m "Initial commit: QR academico"
-git branch -M main
-git remote add origin https://github.com/USUARIO/qr-academico.git
-git push -u origin main
 ```
 
 ## Nota técnica
