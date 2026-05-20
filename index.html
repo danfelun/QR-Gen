@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Herramientas Académicas QR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    .tab-active { background: #1e3a8a; color: #fff; }
+    .tab-inactive { background: #eef2ff; color: #1e3a8a; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800">
+  <main class="max-w-6xl mx-auto p-4 md:p-8">
+    <header class="mb-6 bg-white rounded-3xl shadow-sm border border-slate-200 p-6 md:p-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <p class="text-sm font-semibold text-blue-800 uppercase tracking-wide">Caja de Herramientas</p>
+          <h1 class="text-3xl md:text-4xl font-bold mt-1">Códigos QR</h1>
+          <p class="text-slate-500 mt-2 max-w-2xl">Util para generar y descargar códigos utilizables en formularios, encuestas, recursos de clase y usa utilidades rápidas para dinamizar la participación estudiantil.</p>
+        </div>
+        <div class="bg-blue-50 text-blue-900 px-4 py-3 rounded-2xl text-sm border border-blue-100">
+          Mg. Daniel Felipe Palomo Luna
+        </div>
+      </div>
+    </header>
+
+    <nav class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
+      <button id="btn-qr" onclick="showSection('qr')" class="tab-active rounded-2xl px-5 py-4 font-semibold shadow-sm transition">Generador QR</button>
+      <button id="btn-picker" onclick="showSection('picker')" class="tab-inactive rounded-2xl px-5 py-4 font-semibold shadow-sm transition">Sorteador de participación</button>
+      <button id="btn-timer" onclick="showSection('timer')" class="tab-inactive rounded-2xl px-5 py-4 font-semibold shadow-sm transition">Temporizador de actividad</button>
+    </nav>
+
+    <section id="section-qr" class="grid lg:grid-cols-[1fr_420px] gap-6">
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 space-y-5">
+        <div>
+          <h2 class="text-2xl font-bold">Crear código QR</h2>
+          <p class="text-slate-500 text-sm mt-1">Pega el enlace de destino, personaliza el texto y descarga el QR como imagen PNG.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-2">Enlace de destino</label>
+          <input type="url" id="target-url" value="URL DESTINO" oninput="generateQR()" class="w-full rounded-xl border border-slate-300 p-3 focus:ring-2 focus:ring-blue-700 focus:outline-none" placeholder="https://..." />
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-2">Etiqueta inferior</label>
+            <input type="text" id="label-input" value="ESCANÉAME" oninput="updateLabel(this.value)" class="w-full rounded-xl border border-slate-300 p-3 focus:ring-2 focus:ring-blue-700 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-2">Nombre del archivo</label>
+            <input type="text" id="file-name" value="QR-DP" class="w-full rounded-xl border border-slate-300 p-3 focus:ring-2 focus:ring-blue-700 focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-2">Color del QR</label>
+          <div class="flex flex-wrap gap-2" id="color-options">
+            <button onclick="changeColor('#000000')" class="w-9 h-9 rounded-full bg-black border-4 border-blue-700" data-color="#000000" aria-label="Negro"></button>
+            <button onclick="changeColor('#1e3a8a')" class="w-9 h-9 rounded-full bg-blue-900 border-4 border-transparent" data-color="#1e3a8a" aria-label="Azul"></button>
+            <button onclick="changeColor('#064e3b')" class="w-9 h-9 rounded-full bg-emerald-900 border-4 border-transparent" data-color="#064e3b" aria-label="Verde"></button>
+            <button onclick="changeColor('#7c2d12')" class="w-9 h-9 rounded-full bg-orange-900 border-4 border-transparent" data-color="#7c2d12" aria-label="Naranja"></button>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-3">
+          <button onclick="copyToClipboard()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 px-4 rounded-xl transition">Copiar enlace</button>
+          <button onclick="downloadQR()" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold py-3 px-4 rounded-xl transition">Descargar QR PNG</button>
+        </div>
+        <div id="copy-toast" class="hidden text-emerald-700 text-sm font-medium">Enlace copiado al portapapeles.</div>
+      </div>
+
+      <aside class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 flex flex-col items-center justify-center">
+        <div class="bg-slate-50 rounded-3xl p-6 border border-dashed border-slate-300 w-full flex justify-center">
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center">
+            <div id="qrcode"></div>
+            <div id="qr-label" class="mt-4 text-sm font-black tracking-widest text-center max-w-[260px] break-words">ESCANÉAME</div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section id="section-picker" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-6 space-y-5">
+      <div>
+        <h2 class="text-2xl font-bold">Sorteador de participación</h2>
+        <p class="text-slate-500 text-sm mt-1">Útil para elegir estudiantes, equipos o turnos de exposición de forma transparente.</p>
+      </div>
+      <textarea id="participants" rows="8" class="w-full rounded-xl border border-slate-300 p-3 focus:ring-2 focus:ring-blue-700 focus:outline-none" placeholder="Escribe un nombre por línea&#10;Ejemplo:&#10;Grupo 1&#10;Grupo 2&#10;Grupo 3"></textarea>
+      <div class="grid md:grid-cols-3 gap-3">
+        <button onclick="loadDemoParticipants()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 px-4 rounded-xl transition">Cargar ejemplo</button>
+        <button onclick="pickParticipant()" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold py-3 px-4 rounded-xl transition md:col-span-2">Sortear participante</button>
+      </div>
+      <div id="winner-box" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 p-6 text-center">
+        <p class="text-sm uppercase tracking-wide font-bold text-emerald-800">Seleccionado</p>
+        <p id="winner" class="text-3xl font-black text-emerald-900 mt-2"></p>
+      </div>
+    </section>
+
+    <section id="section-timer" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-6 space-y-5">
+      <div>
+        <h2 class="text-2xl font-bold">Temporizador de actividad</h2>
+        <p class="text-slate-500 text-sm mt-1">Ideal para discusiones rápidas, trabajo en grupos, quizzes o cierre de encuestas.</p>
+      </div>
+      <div class="grid md:grid-cols-4 gap-3">
+        <button onclick="setTimer(3)" class="bg-slate-100 hover:bg-slate-200 rounded-xl py-3 font-semibold">3 min</button>
+        <button onclick="setTimer(5)" class="bg-slate-100 hover:bg-slate-200 rounded-xl py-3 font-semibold">5 min</button>
+        <button onclick="setTimer(10)" class="bg-slate-100 hover:bg-slate-200 rounded-xl py-3 font-semibold">10 min</button>
+        <button onclick="setTimer(15)" class="bg-slate-100 hover:bg-slate-200 rounded-xl py-3 font-semibold">15 min</button>
+      </div>
+      <div class="text-center bg-slate-50 border border-slate-200 rounded-3xl p-10">
+        <div id="timer-display" class="text-6xl md:text-8xl font-black text-blue-900 tabular-nums">05:00</div>
+        <p id="timer-status" class="text-slate-500 mt-3">Listo para iniciar</p>
+      </div>
+      <div class="grid md:grid-cols-3 gap-3">
+        <button onclick="startTimer()" class="bg-blue-900 hover:bg-blue-800 text-white rounded-xl py-3 font-semibold">Iniciar</button>
+        <button onclick="pauseTimer()" class="bg-slate-100 hover:bg-slate-200 rounded-xl py-3 font-semibold">Pausar</button>
+        <button onclick="resetTimer()" class="bg-slate-100 hover:bg-slate-200 rounded-xl py-3 font-semibold">Reiniciar</button>
+      </div>
+    </section>
+  </main>
+
+  <canvas id="canvas-export" style="display:none;"></canvas>
+
+  <script>
+    let currentQRColor = '#000000';
+    let timerSeconds = 300;
+    let initialTimerSeconds = 300;
+    let timerInterval = null;
+
+    window.onload = () => generateQR();
+
+    function showSection(section) {
+      ['qr', 'picker', 'timer'].forEach(item => {
+        document.getElementById(`section-${item}`).classList.toggle('hidden', item !== section);
+        document.getElementById(`btn-${item}`).className = `${item === section ? 'tab-active' : 'tab-inactive'} rounded-2xl px-5 py-4 font-semibold shadow-sm transition`;
+      });
+    }
+
+    function generateQR() {
+      const url = document.getElementById('target-url').value.trim();
+      const qrContainer = document.getElementById('qrcode');
+      qrContainer.innerHTML = '';
+      if (!url) return;
+      new QRCode(qrContainer, {
+        text: url,
+        width: 240,
+        height: 240,
+        colorDark: currentQRColor,
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    }
+
+    function changeColor(hexColor) {
+      currentQRColor = hexColor;
+      generateQR();
+      document.querySelectorAll('#color-options button').forEach(btn => {
+        btn.classList.toggle('border-blue-700', btn.dataset.color === hexColor);
+        btn.classList.toggle('border-transparent', btn.dataset.color !== hexColor);
+      });
+      document.getElementById('qr-label').style.color = hexColor;
+    }
+
+    function updateLabel(text) {
+      document.getElementById('qr-label').textContent = text.trim() === '' ? '' : text.toUpperCase();
+    }
+
+    async function copyToClipboard() {
+      const url = document.getElementById('target-url').value.trim();
+      if (!url) return;
+      await navigator.clipboard.writeText(url);
+      const toast = document.getElementById('copy-toast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2200);
+    }
+
+    function downloadQR() {
+      const qrImg = document.querySelector('#qrcode img');
+      if (!qrImg) return;
+      const labelText = document.getElementById('qr-label').textContent.trim();
+      const fileName = (document.getElementById('file-name').value.trim() || 'codigo-qr-clase').replace(/[^a-z0-9-_]/gi, '-').toLowerCase();
+      const canvas = document.getElementById('canvas-export');
+      const ctx = canvas.getContext('2d');
+      const qrSize = 420;
+      const padding = 48;
+      const extraBottom = labelText ? 80 : 20;
+      canvas.width = qrSize + padding * 2;
+      canvas.height = qrSize + padding * 2 + extraBottom;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const tempImg = new Image();
+      tempImg.src = qrImg.src;
+      tempImg.onload = () => {
+        ctx.drawImage(tempImg, padding, padding, qrSize, qrSize);
+        if (labelText) {
+          ctx.fillStyle = currentQRColor;
+          ctx.font = 'bold 28px Arial, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(labelText, canvas.width / 2, qrSize + padding + 50);
+        }
+        const link = document.createElement('a');
+        link.download = `${fileName}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      };
+    }
+
+    function loadDemoParticipants() {
+      document.getElementById('participants').value = 'Grupo 1\nGrupo 2\nGrupo 3\nGrupo 4\nGrupo 5';
+    }
+
+    function pickParticipant() {
+      const items = document.getElementById('participants').value.split('\n').map(x => x.trim()).filter(Boolean);
+      if (!items.length) return;
+      const winner = items[Math.floor(Math.random() * items.length)];
+      document.getElementById('winner').textContent = winner;
+      document.getElementById('winner-box').classList.remove('hidden');
+    }
+
+    function formatSeconds(total) {
+      const minutes = Math.floor(total / 60).toString().padStart(2, '0');
+      const seconds = (total % 60).toString().padStart(2, '0');
+      return `${minutes}:${seconds}`;
+    }
+
+    function setTimer(minutes) {
+      pauseTimer();
+      timerSeconds = minutes * 60;
+      initialTimerSeconds = timerSeconds;
+      document.getElementById('timer-display').textContent = formatSeconds(timerSeconds);
+      document.getElementById('timer-status').textContent = `Configurado en ${minutes} minutos`;
+    }
+
+    function startTimer() {
+      if (timerInterval) return;
+      document.getElementById('timer-status').textContent = 'En ejecución';
+      timerInterval = setInterval(() => {
+        timerSeconds = Math.max(0, timerSeconds - 1);
+        document.getElementById('timer-display').textContent = formatSeconds(timerSeconds);
+        if (timerSeconds === 0) {
+          pauseTimer();
+          document.getElementById('timer-status').textContent = 'Tiempo finalizado';
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      timerSeconds = initialTimerSeconds;
+      document.getElementById('timer-display').textContent = formatSeconds(timerSeconds);
+      document.getElementById('timer-status').textContent = 'Listo para iniciar';
+    }
+  </script>
+</body>
+</html>

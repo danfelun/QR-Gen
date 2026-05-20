@@ -1,0 +1,7 @@
+services:
+  qr-academico:
+    build: .
+    container_name: ToolBox-QR
+    ports:
+      - "8181:80"
+    restart: unless-stopped
