@@ -1,51 +1,69 @@
 # QR Académico
 
-Pequeña aplicación web estática para generar códigos QR de uso académico y apoyar actividades rápidas en clase.
+Aplicación web ligera para apoyar actividades académicas desde el navegador.
 
 ## Funcionalidades
 
-- Generador de códigos QR personalizables.
-- Descarga del QR en formato PNG.
-- Copia rápida del enlace de destino.
-- Sorteador de participación para estudiantes, grupos o turnos.
-- Temporizador de actividad para ejercicios, encuestas o trabajo colaborativo.
-- Despliegue mediante Docker Compose con Nginx.
+- Generador de códigos QR con URL editable, etiqueta y selección de color.
+- Descarga del QR como PNG.
+- Copia del enlace al portapapeles.
+- Sorteador de estudiantes, grupos o turnos.
+- Temporizador de actividades.
+- Interfaz responsive sin dependencia de Tailwind CSS.
+- Despliegue mediante Docker Compose y Nginx.
 
-## Requisitos
+## Cambio principal de esta versión
 
-- Docker
-- Docker Compose
+La versión anterior cargaba Tailwind CSS desde `cdn.tailwindcss.com`. Si ese recurso no podía descargarse, el sitio quedaba sin estilos. Esta versión elimina Tailwind y sirve todo el CSS de la interfaz directamente desde el contenedor mediante `assets/styles.css`.
 
-## Ejecución local
+QRCode.js continúa referenciado desde cdnjs. La interfaz seguirá cargando aunque la librería no esté disponible y mostrará una advertencia en el generador QR. Si se requiere operación 100 % aislada de Internet, puede descargarse `qrcode.min.js` dentro de `assets/` y sustituirse la referencia del `<script>` en `index.html`.
+
+## Estructura
+
+```text
+qr-academico/
+├── assets/
+│   ├── app.js
+│   └── styles.css
+├── .dockerignore
+├── .gitignore
+├── Dockerfile
+├── docker-compose.yml
+├── index.html
+├── nginx.conf
+└── README.md
+```
+
+## Ejecutar
 
 ```bash
 docker compose up -d --build
 ```
 
-Luego abre:
+Abrir:
 
 ```text
-http://localhost:8181
+http://localhost:8080
 ```
 
-## Detener el servicio
+## Revisar estado
+
+```bash
+docker compose ps
+```
+
+## Detener
 
 ```bash
 docker compose down
 ```
 
-## Estructura del proyecto
+## Forzar reconstrucción después de cambios
 
-```text
-QR-Gen/
-├── Dockerfile
-├── docker-compose.yml
-├── index.html
-├── index_original.html
-├── .gitignore
-└── README.md
+```bash
+docker compose down
+docker compose build --no-cache
+docker compose up -d
 ```
 
-## Nota técnica
-
-La aplicación usa Tailwind CSS y QRCode.js desde CDN. Para un entorno sin internet, se recomienda descargar esas dependencias y servirlas localmente desde una carpeta `assets/`.
+También puede ser necesario hacer una recarga forzada del navegador con `Ctrl + Shift + R`.
